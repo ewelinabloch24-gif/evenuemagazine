@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ÆVENUÉ.ateljé - Wydanie Specjalne | Wystrój Wnętrz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #F7F4EF;
+      --ink: #1A1918;
+      --stone: #EFECE6;
+      --umber: #5C4A3D;
+      --hairline: #D8D1C7;
+      --serif: 'Cormorant Garamond', Georgia, serif;
+      --body: 'Lora', Georgia, serif;
+      --sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      background: var(--cream);
+      color: var(--ink);
+      font-family: var(--body);
+      line-height: 1.7;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+      content: "";
+      position: fixed; inset: 0;
+      pointer-events: none; z-index: 9999;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    .top-bar {
+      position: fixed; top: 0; left: 0; right: 0; height: 56px;
+      background: rgba(247, 244, 239, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--hairline);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 1.5rem; z-index: 1000;
+      transition: transform 0.4s ease;
+    }
+    .top-bar.hidden { transform: translateY(-100%); }
+    .logo {
+      font-family: var(--serif); font-weight: 500; font-size: 1.15rem;
+      letter-spacing: 0.04em; color: var(--ink); text-decoration: none;
+    }
+    .nav-actions { display: flex; align-items: center; gap: 0.75rem; }
+    .nav-btn {
+      font-family: var(--sans); font-size: 0.65rem; font-weight: 500;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      background: transparent; border: 1px solid transparent;
+      color: var(--ink); padding: 0.45rem 0.85rem; cursor: pointer;
+      transition: all 0.25s ease; border-radius: 2px;
+    }
+    .nav-btn:hover, .nav-btn.active { border-color: var(--hairline); background: var(--stone); }
+    .nav-btn.edit-active { background: var(--umber); color: var(--cream); border-color: var(--umber); }
+    .toc-overlay {
+      position: fixed; inset: 0; background: rgba(26,25,24,0.35);
+      z-index: 1100; opacity: 0; pointer-events: none; transition: opacity 0.35s ease;
+    }
+    .toc-overlay.open { opacity: 1; pointer-events: auto; }
+    .toc-drawer {
+      position: fixed; top: 0; left: 0; width: min(360px, 88vw); height: 100%;
+      background: var(--cream); border-right: 1px solid var(--hairline);
+      z-index: 1200; transform: translateX(-105%);
+      transition: transform 0.4s cubic-bezier(0.22,1,0.36,1);
+      padding: 2.5rem 2rem; overflow-y: auto;
+    }
+    .toc-drawer.open { transform: translateX(0); }
+    .toc-title {
+      font-family: var(--sans); font-size: 0.65rem; letter-spacing: 0.22em;
+      text-transform: uppercase; color: var(--umber); margin-bottom: 2rem;
+    }
+    .toc-list { list-style: none; }
+    .toc-list li { margin-bottom: 1.1rem; }
+    .toc-list a {
+      font-family: var(--serif); font-size: 1.25rem; font-weight: 500;
+      color: var(--ink); text-decoration: none; transition: color 0.2s;
+    }
+    .toc-list a:hover { color: var(--umber); }
+    .toc-list .num {
+      font-family: var(--sans); font-size: 0.6rem; letter-spacing: 0.15em;
+      color: var(--umber); display: block; margin-bottom: 0.15rem;
+    }
+    .photo-slot { position: relative; overflow: hidden; }
+    .photo-slot img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: transform 0.6s ease;
+    }
+    .photo-slot:hover img { transform: scale(1.03); }
+    .replace-btn {
+      position: absolute; bottom: 12px; right: 12px;
+      font-family: var(--sans); font-size: 0.6rem; letter-spacing: 0.16em;
+      text-transform: uppercase; background: rgba(247,244,239,0.95);
+      color: var(--ink); border: 1px solid var(--hairline);
+      padding: 0.5rem 0.9rem; cursor: pointer; opacity: 0;
+      transform: translateY(8px); transition: all 0.3s ease; z-index: 5;
+    }
+    body.edit-mode .photo-slot:hover .replace-btn { opacity: 1; transform: translateY(0); }
+    .file-input { display: none; }
+    .lightbox {
+      position: fixed; inset: 0; background: rgba(26,25,24,0.92);
+      z-index: 2000; display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.35s ease;
+    }
+    .lightbox.open { opacity: 1; pointer-events: auto; }
+    .lightbox img { max-width: 92vw; max-height: 90vh; object-fit: contain; box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
+    .lightbox-close {
+      position: absolute; top: 1.5rem; right: 1.5rem;
+      font-family: var(--sans); font-size: 0.7rem; letter-spacing: 0.15em;
+      text-transform: uppercase; color: var(--cream); background: transparent;
+      border: 1px solid rgba(247,244,239,0.3); padding: 0.5rem 1rem; cursor: pointer;
+    }
+    section { position: relative; min-height: 100vh; }
+    #okladka {
+      display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; background: var(--cream);
+    }
+    .cover-left {
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 7rem 3.5rem 3rem; border-right: 1px solid var(--hairline);
+    }
+    .cover-masthead {
+      font-family: var(--serif); font-weight: 500;
+      font-size: clamp(2.8rem, 6vw, 5.2rem); line-height: 0.95;
+      letter-spacing: -0.02em; color: var(--ink);
+    }
+    .cover-lines { margin-top: auto; margin-bottom: 3rem; }
+    .cover-lines p {
+      font-family: var(--serif); font-size: clamp(1.1rem, 2.2vw, 1.6rem);
+      font-weight: 400; letter-spacing: 0.08em; margin-bottom: 0.35rem;
+    }
+    .cover-cta {
+      font-family: var(--sans); font-size: 0.65rem; letter-spacing: 0.22em;
+      text-transform: uppercase; color: var(--umber); display: inline-flex;
+      align-items: center; gap: 0.5rem; text-decoration: none; transition: gap 0.3s;
+    }
+    .cover-cta:hover { gap: 0.85rem; }
+    .cover-right { position: relative; background: #111; }
+    .cover-right .photo-slot { position: absolute; inset: 0; }
+    .spread { padding: 6rem 0 5rem; }
+    .spread-inner { max-width: 1280px; margin: 0 auto; padding: 0 2rem; }
+    .kicker {
+      font-family: var(--sans); font-size: 0.62rem; font-weight: 500;
+      letter-spacing: 0.2em; text-transform: uppercase; color: var(--umber); margin-bottom: 1rem;
+    }
+    .headline {
+      font-family: var(--serif); font-weight: 500;
+      font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.1;
+      letter-spacing: -0.015em; margin-bottom: 2rem; max-width: 18ch;
+    }
+    .drop-cap::first-letter {
+      font-family: var(--serif); font-weight: 500; font-size: 4.2em;
+      float: left; line-height: 0.75; margin: 0.08em 0.12em 0 0; color: var(--umber);
+    }
+    .body-text { font-size: 1.05rem; max-width: 62ch; margin-bottom: 1.6rem; }
+    .pull-quote {
+      font-family: var(--serif); font-style: italic; font-weight: 400;
+      font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.35; color: var(--umber);
+      max-width: 28ch; margin: 3rem 0; padding-left: 1.5rem; border-left: 1.5px solid var(--hairline);
+    }
+    .section-label {
+      font-family: var(--sans); font-size: 0.6rem; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--umber); margin-bottom: 0.6rem;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: start; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+    .card { background: var(--stone); border: 1px solid var(--hairline); padding: 1.75rem; }
+    .card h4 { font-family: var(--serif); font-size: 1.25rem; font-weight: 500; margin-bottom: 0.75rem; }
+    .card p { font-size: 0.95rem; line-height: 1.65; }
+    .img-frame { border: 1px solid var(--hairline); background: var(--stone); }
+    .caption {
+      font-family: var(--sans); font-size: 0.6rem; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--umber); margin-top: 0.6rem;
+    }
+    .swatches { display: flex; gap: 1rem; flex-wrap: wrap; margin: 2rem 0; }
+    .swatch { text-align: center; }
+    .swatch-color { width: 72px; height: 72px; border: 1px solid var(--hairline); margin-bottom: 0.5rem; }
+    .swatch span { font-family: var(--sans); font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase; }
+    .comp-table { width: 100%; border-collapse: collapse; margin: 2.5rem 0; font-size: 0.95rem; }
+    .comp-table th, .comp-table td {
+      border: 1px solid var(--hairline); padding: 1.1rem 1.25rem; text-align: left; vertical-align: top;
+    }
+    .comp-table th {
+      font-family: var(--sans); font-size: 0.6rem; letter-spacing: 0.16em;
+      text-transform: uppercase; background: var(--stone); font-weight: 500;
+    }
+    .comp-table td:first-child { font-family: var(--serif); font-weight: 500; font-size: 1.1rem; }
+    .colophon { text-align: center; padding: 5rem 2rem 6rem; border-top: 1px solid var(--hairline); }
+    .colophon .logo-lg { font-family: var(--serif); font-size: 2rem; font-weight: 500; margin-bottom: 1.5rem; }
+    .colophon p { font-size: 0.9rem; color: var(--umber); max-width: 40ch; margin: 0 auto 2rem; }
+    .back-cover-btn {
+      font-family: var(--sans); font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+      background: transparent; border: 1px solid var(--hairline); color: var(--ink);
+      padding: 0.75rem 1.5rem; cursor: pointer; transition: all 0.25s;
+    }
+    .back-cover-btn:hover { background: var(--ink); color: var(--cream); }
+    .fade-up { opacity: 0; transform: translateY(28px); transition: opacity 0.8s ease, transform 0.8s ease; }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+    .full-bleed { width: 100%; margin: 3rem 0; }
+    .full-bleed .photo-slot { aspect-ratio: 16/9; }
+    @media (max-width: 900px) {
+      #okladka { grid-template-columns: 1fr; }
+      .cover-left { padding: 5.5rem 1.75rem 2.5rem; min-height: 55vh; }
+      .cover-right { min-height: 50vh; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .headline { max-width: none; }
+      .spread-inner { padding: 0 1.25rem; }
+    }
+    body.spread-view .spread { border-bottom: 1px solid var(--hairline); }
+  </style>
+</head>
+<body class="continuous-view">
+
+  <header class="top-bar" id="topBar">
+    <a href="#okladka" class="logo">ÆVENUÉ.ateljé</a>
+    <div class="nav-actions">
+      <button class="nav-btn" id="tocBtn">Spis treści</button>
+      <button class="nav-btn" id="viewBtn">Widok ciągły</button>
+      <button class="nav-btn" id="editBtn">Edytuj zdjęcia</button>
+    </div>
+  </header>
+
+  <div class="toc-overlay" id="tocOverlay"></div>
+  <aside class="toc-drawer" id="tocDrawer">
+    <div class="toc-title">Spis treści</div>
+    <ul class="toc-list">
+      <li><a href="#okladka"><span class="num">00</span>Okładka</a></li>
+      <li><a href="#list"><span class="num">01</span>Przestrzeń jako manifest wrażliwości</a></li>
+      <li><a href="#wabi"><span class="num">02</span>Wabi-Sabi</a></li>
+      <li><a href="#japandi"><span class="num">03</span>Japandi</a></li>
+      <li><a href="#papier"><span class="num">04</span>Papier-Mâché</a></li>
+      <li><a href="#kompendium"><span class="num">05</span>Kompendium &amp; Stopka</a></li>
+    </ul>
+  </aside>
+
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-close" id="lbClose">Zamknij</button>
+    <img id="lbImg" src="" alt="" />
+  </div>
+
+  <!-- COVER -->
+  <section id="okladka">
+    <div class="cover-left">
+      <div>
+        <div class="cover-masthead">ÆVENUÉ<br>.ateljé</div>
+      </div>
+      <div>
+        <div class="cover-lines">
+          <p>WYSTRÓJ WNĘTRZ</p>
+          <p>PAPIER-MÂCHÉ</p>
+          <p>JAPANDI</p>
+          <p>WABI-SABI</p>
+        </div>
+        <a href="#list" class="cover-cta">Otwórz wydanie specjalne ↓</a>
+      </div>
+    </div>
+    <div class="cover-right">
+      <div class="photo-slot" data-photo-id="cover">
+        <img src="media/cover-atelier.jpg" alt="ÆVENUÉ.ateljé - The Wabi-Sabi Issue" />
+        <button class="replace-btn" data-for="cover">Zmień zdjęcie</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPREAD 1: LIST + PORTRAIT -->
+  <section id="list" class="spread">
+    <div class="spread-inner">
+      <p class="kicker fade-up">List od redakcji · Wystrój wnętrz</p>
+      <h2 class="headline fade-up">Przestrzeń jako<br>manifest wrażliwości</h2>
+
+      <div class="grid-2" style="margin-top: 3rem; align-items: start;">
+        <div>
+          <p class="body-text drop-cap fade-up">
+            ÆVENUÉ.ateljé to zaproszenie do innego sposobu mieszkania. Dom nie musi być idealny. Może być spokojny, surowy i pełen ciszy - miejscem, w którym architektura spotyka się z rzeźbiarskim gestem, a linia szkicu przenosi się na beton, len i naczynia formowane ręką.
+          </p>
+          <p class="body-text fade-up">
+            Każda powierzchnia nosi ślad dotyku. Każda nierówność zaprasza do zatrzymania. Nie szukamy doskonałości. Szukamy obecności - tej cichej obecności, która sprawia, że przestrzeń zaczyna oddychać razem z nami.
+          </p>
+          <blockquote class="pull-quote fade-up">
+            „Dom nie jest scenografią. Jest cichym rozmówcą duszy - przestrzenią, w której materia staje się pamięcią.”
+          </blockquote>
+        </div>
+        <div class="fade-up">
+          <div class="img-frame photo-slot" data-photo-id="list-1" style="aspect-ratio: 3/4;">
+            <img src="media/woman-coffee.jpg" alt="Założycielka ÆVENUÉ.ateljé" />
+            <button class="replace-btn" data-for="list-1">Zmień zdjęcie</button>
+          </div>
+          <p class="caption">Światło, cisza, obecność</p>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top: 3.5rem;">
+        <div class="photo-slot fade-up" data-photo-id="list-2" style="aspect-ratio: 4/5;">
+          <img src="media/art-wall.jpg" alt="Ściana z pracami" />
+          <button class="replace-btn" data-for="list-2">Zmień zdjęcie</button>
+        </div>
+        <div class="photo-slot fade-up" data-photo-id="list-3" style="aspect-ratio: 4/5;">
+          <img src="media/wystroj-cover.jpg" alt="Szkice i abstrakcje" />
+          <button class="replace-btn" data-for="list-3">Zmień zdjęcie</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPREAD 2: WABI-SABI -->
+  <section id="wabi" class="spread" style="background: var(--stone);">
+    <div class="spread-inner">
+      <p class="kicker fade-up">Filozofia niedoskonałości</p>
+      <h2 class="headline fade-up">WABI-SABI:<br>Piękno tego, co niedoskonałe</h2>
+
+      <div class="grid-2" style="margin-top: 2.5rem; align-items: center;">
+        <div class="photo-slot fade-up" data-photo-id="wabi-1" style="aspect-ratio: 3/4;">
+          <img src="media/white-sculpt-dark.jpg" alt="Biała rzeźba" />
+          <button class="replace-btn" data-for="wabi-1">Zmień zdjęcie</button>
+        </div>
+        <div class="fade-up">
+          <p class="section-label">Skąd pochodzi ten kierunek?</p>
+          <p class="body-text">
+            Korzenie wabi-sabi sięgają Japonii XV i XVI wieku. Są splecione z buddyzmem zen i ceremonią herbacianą <em>chanoyu</em>. Mistrz herbaty Sen no Rikyū odrzucił ozdobną chińską porcelanę na rzecz asymetrycznych, ręcznie formowanych czarek <em>raku</em> - noszących ślady ognia i dłoni garncarza.
+          </p>
+          <p class="body-text">
+            Wabi-sabi nie jest stylem dekoracyjnym. To sposób patrzenia: akceptacja przemijania, szacunek dla śladu czasu i ciszy, która rodzi się między formą a pustką.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top: 3.5rem;">
+        <div class="card fade-up">
+          <h4>Wabi</h4>
+          <p>Prostota, pokora, cisza. Bogactwo tego, co nieozdobione. Bogactwo pustki, która pozwala przedmiotowi i człowiekowi współistnieć bez hałasu.</p>
+        </div>
+        <div class="card fade-up">
+          <h4>Sabi</h4>
+          <p>Piękno, które przychodzi z wiekiem. Patyna, pęknięcia w drewnie, zwietrzały kamień, ślady czasu. Elegancja tego, co nosi historię.</p>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top: 3.5rem;">
+        <div class="photo-slot fade-up" data-photo-id="wabi-2" style="aspect-ratio: 3/4;">
+          <img src="media/dark-vessel-stool.jpg" alt="Ciemne naczynie" />
+          <button class="replace-btn" data-for="wabi-2">Zmień zdjęcie</button>
+        </div>
+        <div class="photo-slot fade-up" data-photo-id="wabi-3" style="aspect-ratio: 3/4;">
+          <img src="media/hands-holding-sphere.jpg" alt="Dłonie i forma" />
+          <button class="replace-btn" data-for="wabi-3">Zmień zdjęcie</button>
+        </div>
+      </div>
+
+      <div class="full-bleed fade-up" style="margin-top: 3rem;">
+        <div class="photo-slot" data-photo-id="wabi-4" style="aspect-ratio: 16/9;">
+          <img src="media/bedroom-concrete.jpg" alt="Sypialnia z betonem" />
+          <button class="replace-btn" data-for="wabi-4">Zmień zdjęcie</button>
+        </div>
+        <p class="caption">Surowy beton, naturalne światło, cisza przedmiotów</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPREAD 3: JAPANDI -->
+  <section id="japandi" class="spread">
+    <div class="spread-inner">
+      <p class="kicker fade-up">Dialog Północy ze Wschodem</p>
+      <h2 class="headline fade-up">JAPANDI:<br>Harmonia Północy i Wschodu</h2>
+
+      <div class="grid-2" style="margin-top: 2.5rem;">
+        <div class="fade-up">
+          <p class="section-label">Skąd pochodzi ten kierunek?</p>
+          <p class="body-text">
+            Dialog między Japonią a Skandynawią trwa już ponad 150 lat. Gdy Japonia otworzyła granice po okresie izolacji <em>sakoku</em>, duńscy architekci i projektanci pojechali na Wschód. Przywieźli stamtąd szacunek dla rzemiosła, naturalnego drewna i prostej struktury.
+          </p>
+          <p class="body-text">
+            Japandi łączy japońskie wabi-sabi z nordyckim <em>hygge</em> i <em>lagom</em>. Niskie meble, oddech wokół pojedynczych przedmiotów, miękkie światło. Mniej znaczy więcej - i właśnie dlatego dom staje się spokojniejszy.
+          </p>
+        </div>
+        <div class="photo-slot fade-up" data-photo-id="japandi-1" style="aspect-ratio: 4/5;">
+          <img src="media/bedroom-home.jpg" alt="Sypialnia japandi" />
+          <button class="replace-btn" data-for="japandi-1">Zmień zdjęcie</button>
+        </div>
+      </div>
+
+      <div style="margin-top: 3rem;" class="fade-up">
+        <p class="section-label">Paleta japandi</p>
+        <div class="swatches">
+          <div class="swatch"><div class="swatch-color" style="background:#F7F4EF; border-color:#D8D1C7;"></div><span>Kość słoniowa</span></div>
+          <div class="swatch"><div class="swatch-color" style="background:#EFECE6;"></div><span>Surowy len</span></div>
+          <div class="swatch"><div class="swatch-color" style="background:#5C4A3D;"></div><span>Palony brąz</span></div>
+          <div class="swatch"><div class="swatch-color" style="background:#1A1918;"></div><span>Węgiel drzewny</span></div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top: 2.5rem;">
+        <div class="photo-slot fade-up" data-photo-id="japandi-2" style="aspect-ratio: 1;">
+          <img src="media/earth-collection.jpg" alt="Earth Collection" />
+          <button class="replace-btn" data-for="japandi-2">Zmień zdjęcie</button>
+        </div>
+        <div class="photo-slot fade-up" data-photo-id="japandi-3" style="aspect-ratio: 1;">
+          <img src="media/bowls-table.jpg" alt="Misy na stole" />
+          <button class="replace-btn" data-for="japandi-3">Zmień zdjęcie</button>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top: 2rem;">
+        <div class="photo-slot fade-up" data-photo-id="japandi-4" style="aspect-ratio: 16/10;">
+          <img src="media/pendant-lights.jpg" alt="Lampy organoidowe" />
+          <button class="replace-btn" data-for="japandi-4">Zmień zdjęcie</button>
+        </div>
+        <div class="photo-slot fade-up" data-photo-id="japandi-5" style="aspect-ratio: 16/10;">
+          <img src="media/white-beads.jpg" alt="Koraliki papierowe" />
+          <button class="replace-btn" data-for="japandi-5">Zmień zdjęcie</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPREAD 4: PAPIER-MÂCHÉ -->
+  <section id="papier" class="spread" style="background: var(--stone);">
+    <div class="spread-inner">
+      <p class="kicker fade-up">Rzeźbiarska alchemia</p>
+      <h2 class="headline fade-up">PAPIER-MÂCHÉ:<br>Rzeźbiarska alchemia papieru</h2>
+
+      <div class="grid-2" style="margin-top: 2.5rem; align-items: start;">
+        <div class="photo-slot fade-up" data-photo-id="papier-1" style="aspect-ratio: 3/4;">
+          <img src="media/papier-mache-poster.jpg" alt="Papier-mâché formy" />
+          <button class="replace-btn" data-for="papier-1">Zmień zdjęcie</button>
+        </div>
+        <div class="fade-up">
+          <p class="section-label">Skąd pochodzi ta technika?</p>
+          <p class="body-text">
+            Prawdziwe początki papier-mâché sięgają II wieku p.n.e., dynastii Han w Chinach, gdzie używano go do lekkich, lakierowanych hełmów i pancerzy. Szlakami handlowymi trafił do Persji i Kaszmiru, by w XVII–XIX wieku przeżyć złoty wiek w Europie.
+          </p>
+          <p class="body-text">
+            Dziś powraca jako zrównoważone medium galeryjne, przypominające trawertyn i kamień wulkaniczny. W rękach ÆVENUÉ.ateljé staje się nośnikiem ciszy i gestu.
+          </p>
+        </div>
+      </div>
+
+      <div style="margin-top: 3.5rem;">
+        <p class="section-label fade-up">Rodzaje technik papier-mâché</p>
+        <div class="grid-3" style="margin-top: 1.5rem;">
+          <div class="card fade-up">
+            <h4>Technika warstwowa</h4>
+            <p>Ręcznie rwane paski papieru nakładane warstwami na formę bazową z klejem skrobiowym lub PVA. Tworzy lekkie, puste w środku skorupy.</p>
+          </div>
+          <div class="card fade-up">
+            <h4>Technika pulpy</h4>
+            <p>Zmielona celuloza mieszana z wypełniaczami mineralnymi. Rzeźbiona jak glina w grube, porowate, kamienne formy.</p>
+          </div>
+          <div class="card fade-up">
+            <h4>Technika na stelażu</h4>
+            <p>Siatka metalowa i papier kraft jako szkielet, pokryte rzeźbiarską pulpą. Wykańczane wapnem, gesso lub pigmentami.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top: 3.5rem;">
+        <div class="photo-slot fade-up" data-photo-id="papier-2" style="aspect-ratio: 3/4;">
+          <img src="media/woman-holding-plate.jpg" alt="Forma w dłoniach" />
+          <button class="replace-btn" data-for="papier-2">Zmień zdjęcie</button>
+        </div>
+        <div class="photo-slot fade-up" data-photo-id="papier-3" style="aspect-ratio: 3/4;">
+          <img src="media/dark-bowl-books.jpg" alt="Ciemna misa" />
+          <button class="replace-btn" data-for="papier-3">Zmień zdjęcie</button>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top: 2rem;">
+        <div class="photo-slot fade-up" data-photo-id="papier-4" style="aspect-ratio: 1;">
+          <img src="media/incense-holder.jpg" alt="Podstawka na kadzidło" />
+          <button class="replace-btn" data-for="papier-4">Zmień zdjęcie</button>
+        </div>
+        <div class="photo-slot fade-up" data-photo-id="papier-5" style="aspect-ratio: 1;">
+          <img src="media/gold-incense.jpg" alt="Złota forma" />
+          <button class="replace-btn" data-for="papier-5">Zmień zdjęcie</button>
+        </div>
+        <div class="photo-slot fade-up" data-photo-id="papier-6" style="aspect-ratio: 1;">
+          <img src="media/dark-leaf-bowl.jpg" alt="Misa liściasta" />
+          <button class="replace-btn" data-for="papier-6">Zmień zdjęcie</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPREAD 5: KOMPENDIUM -->
+  <section id="kompendium" class="spread">
+    <div class="spread-inner">
+      <p class="kicker fade-up">Synteza</p>
+      <h2 class="headline fade-up" style="max-width: 22ch;">Kompendium kierunków i materii</h2>
+
+      <div class="fade-up" style="overflow-x: auto;">
+        <table class="comp-table">
+          <thead>
+            <tr>
+              <th>Kierunek</th>
+              <th>Kolebka historyczna</th>
+              <th>Dominujące materiały i faktury</th>
+              <th>Rola we wnętrzu ÆVENUÉ.ateljé</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Wabi-Sabi</td>
+              <td>Japonia XV–XVI w., zen, Sen no Rikyū</td>
+              <td>Surowy beton, tynk wapienny, zwietrzałe drewno, patyna</td>
+              <td>Akceptacja śladu czasu; przestrzeń jako cichy świadek życia</td>
+            </tr>
+            <tr>
+              <td>Japandi</td>
+              <td>Dialog Japonia–Skandynawia od połowy XIX w.</td>
+              <td>Naturalne drewno, len, neutralne pigmenty, niskie formy</td>
+              <td>Oddech, równowaga, szacunek dla pojedynczego przedmiotu</td>
+            </tr>
+            <tr>
+              <td>Papier-Mâché</td>
+              <td>Chiny dynastia Han → Europa XVII–XIX w.</td>
+              <td>Celuloza, gesso, pigmenty mineralne, zwęglone krawędzie</td>
+              <td>Rzeźbiarski gest; naczynia jako nośniki ciszy i pamięci</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-2" style="margin-top: 3.5rem;">
+        <div class="photo-slot fade-up" data-photo-id="komp-1" style="aspect-ratio: 4/3;">
+          <img src="media/studio-pieces.jpg" alt="Formy ÆVENUÉ.ateljé" />
+          <button class="replace-btn" data-for="komp-1">Zmień zdjęcie</button>
+        </div>
+        <div class="photo-slot fade-up" data-photo-id="komp-2" style="aspect-ratio: 4/3;">
+          <img src="media/dark-leaf-bowl.jpg" alt="Misa liściasta detal" />
+          <button class="replace-btn" data-for="komp-2">Zmień zdjęcie</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="colophon">
+      <div class="logo-lg">ÆVENUÉ.ateljé</div>
+      <p>
+        Wydanie specjalne · Wystrój wnętrz · Papier-mâché · Japandi · Wabi-sabi<br>
+        Twórczy projekt · Formy i fotografie powstają z miłości do materiału i ciszy
+      </p>
+      <button class="back-cover-btn" onclick="document.getElementById('okladka').scrollIntoView({behavior:'smooth'})">
+        Powrót na okładkę ↑
+      </button>
+    </div>
+  </section>
+
+  <input type="file" id="fileInput" class="file-input" accept="image/*" />
+
+  <script>
+    const PHOTO_KEY = 'avenu_photos_v2';
+    let photos = JSON.parse(localStorage.getItem(PHOTO_KEY) || '{}');
+    let editMode = false;
+    let currentReplaceId = null;
+
+    function applyPhotos() {
+      Object.keys(photos).forEach(id => {
+        const slot = document.querySelector(`[data-photo-id="${id}"] img`);
+        if (slot && photos[id]) slot.src = photos[id];
+      });
+    }
+    applyPhotos();
+
+    const editBtn = document.getElementById('editBtn');
+    editBtn.addEventListener('click', () => {
+      editMode = !editMode;
+      document.body.classList.toggle('edit-mode', editMode);
+      editBtn.classList.toggle('edit-active', editMode);
+      editBtn.textContent = editMode ? 'Zakończ edycję' : 'Edytuj zdjęcia';
+    });
+
+    document.querySelectorAll('.replace-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        currentReplaceId = btn.dataset.for;
+        document.getElementById('fileInput').click();
+      });
+    });
+
+    document.getElementById('fileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file || !currentReplaceId) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        photos[currentReplaceId] = ev.target.result;
+        localStorage.setItem(PHOTO_KEY, JSON.stringify(photos));
+        const img = document.querySelector(`[data-photo-id="${currentReplaceId}"] img`);
+        if (img) img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+
+    const lightbox = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lbImg');
+    document.querySelectorAll('.photo-slot img').forEach(img => {
+      img.style.cursor = 'zoom-in';
+      img.addEventListener('click', () => {
+        if (editMode) return;
+        lbImg.src = img.src;
+        lightbox.classList.add('open');
+      });
+    });
+    document.getElementById('lbClose').addEventListener('click', () => lightbox.classList.remove('open'));
+    lightbox.addEventListener('click', (e) => { if (e.target === lightbox) lightbox.classList.remove('open'); });
+
+    const tocBtn = document.getElementById('tocBtn');
+    const tocDrawer = document.getElementById('tocDrawer');
+    const tocOverlay = document.getElementById('tocOverlay');
+    function closeToc() { tocDrawer.classList.remove('open'); tocOverlay.classList.remove('open'); }
+    tocBtn.addEventListener('click', () => { tocDrawer.classList.toggle('open'); tocOverlay.classList.toggle('open'); });
+    tocOverlay.addEventListener('click', closeToc);
+    document.querySelectorAll('.toc-list a').forEach(a => a.addEventListener('click', closeToc));
+
+    const viewBtn = document.getElementById('viewBtn');
+    let continuous = true;
+    viewBtn.addEventListener('click', () => {
+      continuous = !continuous;
+      document.body.classList.toggle('spread-view', !continuous);
+      document.body.classList.toggle('continuous-view', continuous);
+      viewBtn.textContent = continuous ? 'Widok ciągły' : 'Widok rozkładówki';
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+    let lastY = 0;
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      const bar = document.getElementById('topBar');
+      if (y > 120 && y > lastY) bar.classList.add('hidden');
+      else bar.classList.remove('hidden');
+      lastY = y;
+    });
+  </script>
+</body>
+</html>
